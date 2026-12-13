@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mahdi Repair</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#ffffff);
+  --text:var(--tg-theme-text-color,#111111);
+  --hint:var(--tg-theme-hint-color,#8a8a8a);
+  --card:var(--tg-theme-secondary-bg-color,#f2f3f5);
+  --accent:var(--tg-theme-button-color,#e53935);
+  --accent-text:var(--tg-theme-button-text-color,#ffffff);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--card)}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-weight:800;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.lang{border:none;background:var(--card);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.search{margin-top:10px;width:100%;padding:10px 12px;border-radius:10px;border:none;background:var(--card);color:var(--text);font-size:15px;outline:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:16px;background:var(--card);font-size:13px;border:none;color:var(--text)}
+.chip.on{background:var(--accent);color:var(--accent-text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px}
+.card{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pic{height:86px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:40px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.name{font-size:13.5px;font-weight:600;line-height:1.3;min-height:35px}
+.price{font-weight:700;color:var(--accent)}
+.btn{border:none;border-radius:10px;padding:10px;font-size:14px;font-weight:600;background:var(--accent);color:var(--accent-text);width:100%;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.4}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qty button{width:34px;height:34px;border-radius:8px;border:none;background:var(--accent);color:var(--accent-text);font-size:18px}
+.sec{padding:14px}
+h2{font-size:17px;margin-bottom:6px}
+label{display:block;font-size:13px;color:var(--hint);margin:12px 0 5px}
+select,input,textarea{width:100%;padding:11px;border-radius:10px;border:none;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+.big{font-size:22px;font-weight:800;color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bg)}
+.muted{color:var(--hint);font-size:13px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:10px 4px;border-radius:10px;border:none;background:var(--card);color:var(--text);font-size:13.5px;font-family:inherit}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--card);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:none;background:none;color:var(--hint);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;font-family:inherit}
+nav button span{font-size:21px}
+nav button.on{color:var(--accent);font-weight:700}
+.badge{position:absolute;top:-3px;inset-inline-start:54%;background:var(--accent);color:var(--accent-text);border-radius:9px;font-size:10px;padding:1px 6px}
+.empty{text-align:center;color:var(--hint);padding:50px 20px;line-height:1.8}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.show{opacity:.95}
+.hidden{display:none!important}
+#fallback{position:fixed;bottom:64px;left:14px;right:14px;z-index:6}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><div class="logo" id="logo">M</div><div><div id="shopName"></div><div class="muted" id="tagline"></div></div></div>
+    <button class="lang" id="langBtn"></button>
+  </div>
+  <input class="search" id="search" type="search" autocomplete="off">
+</header>
+<main id="main"></main>
+<div id="fallback" class="hidden"><button class="btn" id="fbBtn"></button></div>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   1) SETTINGS — edit these
+   ========================================================= */
+const CONFIG = {
+  shopName: "Mahdi Repair",
+  logoUrl: "",                       // e.g. "logo.png" (same folder) — leave "" to show the letter M
+  phone: "0XXXXXXXXX",               // shop phone
+  channel: "mahdirepair",            // channel username without @
+  mapsUrl: "https://maps.google.com/?q=M'Ghair",
+  city: { ar: "المغير", fr: "M'Ghair" },
+  hours: "9:00 – 19:00",
+  deliveryFee: 300,                  // DA, 0 = free
+  apiUrl: ""                         // backend URL (Cloud Functions). Empty = demo mode
+};
+
+/* =========================================================
+   2) DATA — sample data, replace with your real prices
+   (later the backend loads these from Firestore)
+   ========================================================= */
+const CATS = [
+  { id:"all",       icon:"🛍️", ar:"الكل",          fr:"Tout" },
+  { id:"screens",   icon:"📱", ar:"شاشات",         fr:"Écrans" },
+  { id:"batteries", icon:"🔋", ar:"بطاريات",       fr:"Batteries" },
+  { id:"chargers",  icon:"🔌", ar:"شواحن وكوابل",  fr:"Chargeurs" },
+  { id:"audio",     icon:"🎧", ar:"سماعات",        fr:"Audio" },
+  { id:"gaming",    icon:"🎮", ar:"ألعاب",         fr:"Gaming" },
+  { id:"acc",       icon:"🛡️", ar:"إكسسوارات",     fr:"Accessoires" }
+];
+const PRODUCTS = [
+  { id:"p1",  cat:"screens",   icon:"📱", ar:"شاشة Infinix Hot 40",      fr:"Écran Infinix Hot 40",      price:6500, stock:5 },
+  { id:"p2",  cat:"screens",   icon:"📱", ar:"شاشة itel A70",            fr:"Écran itel A70",            price:4200, stock:3 },
+  { id:"p3",  cat:"screens",   icon:"📱", ar:"شاشة realme C55",          fr:"Écran realme C55",          price:7000, stock:0 },
+  { id:"p4",  cat:"batteries", icon:"🔋", ar:"بطارية Infinix BL-49",     fr:"Batterie Infinix BL-49",    price:2200, stock:8 },
+  { id:"p5",  cat:"batteries", icon:"🔋", ar:"بطارية realme BLP-911",    fr:"Batterie realme BLP-911",   price:2600, stock:4 },
+  { id:"p6",  cat:"chargers",  icon:"🔌", ar:"شاحن سريع 33W Type-C",     fr:"Chargeur rapide 33W Type-C",price:1800, stock:12 },
+  { id:"p7",  cat:"chargers",  icon:"🔌", ar:"كابل Type-C 1m",           fr:"Câble Type-C 1m",           price:500,  stock:30 },
+  { id:"p8",  cat:"audio",     icon:"🎧", ar:"سماعات بلوتوث TWS",        fr:"Écouteurs Bluetooth TWS",   price:2500, stock:6 },
+  { id:"p9",  cat:"gaming",    icon:"🎮", ar:"يد PS4 أصلية",             fr:"Manette PS4 originale",     price:6500, stock:2 },
+  { id:"p10", cat:"gaming",    icon:"🎮", ar:"جويستيك PS5 (قطعة)",       fr:"Joystick PS5 (pièce)",      price:1200, stock:10 },
+  { id:"p11", cat:"acc",       icon:"🛡️", ar:"زجاج حماية 9D",            fr:"Verre trempé 9D",           price:400,  stock:50 },
+  { id:"p12", cat:"acc",       icon:"🛡️", ar:"غلاف سيليكون",             fr:"Coque silicone",            price:600,  stock:25 }
+];
+/* Repair estimate = base price × brand factor (shown as a range) */
+const BRANDS = [
+  { id:"Infinix", f:1,    official:true },
+  { id:"itel",    f:0.85, official:true },
+  { id:"realme",  f:1.1,  official:true },
+  { id:"Samsung", f:1.4 },
+  { id:"Xiaomi",  f:1.15 },
+  { id:"Oppo",    f:1.15 },
+  { id:"iPhone",  f:2 },
+  { id:"tablet",  f:1.3, ar:"لوحة (Tablet)",  fr:"Tablette" },
+  { id:"laptop",  f:1.6, ar:"لابتوب",          fr:"PC portable" },
+  { id:"console", f:1.5, ar:"جهاز ألعاب",      fr:"Console" },
+  { id:"drone",   f:2,   ar:"درون",            fr:"Drone" }
+];
+const ISSUES = [
+  { id:"screen",   base:5000, ar:"تبديل الشاشة",           fr:"Remplacement écran" },
+  { id:"battery",  base:2500, ar:"تبديل البطارية",         fr:"Batterie" },
+  { id:"charge",   base:1500, ar:"منفذ الشحن",             fr:"Connecteur de charge" },
+  { id:"camera",   base:3000, ar:"الكاميرا",               fr:"Caméra" },
+  { id:"software", base:1500, ar:"سوفتوير / فلاش / FRP",   fr:"Logiciel / Flash / FRP" },
+  { id:"water",    base:3000, ar:"سقوط في الماء",          fr:"Oxydation (eau)" },
+  { id:"board",    base:6000, ar:"عطل في اللوحة الأم",     fr:"Carte mère" },
+  { id:"other",    base:0,    ar:"مشكلة أخرى",             fr:"Autre problème" }
+];
+
+/* =========================================================
+   3) TEXTS — Arabic / French
+   ========================================================= */
+const T = {
+  ar:{ shop:"المتجر", repair:"تصليح", cart:"السلة", contact:"اتصل بنا", search:"🔍 ابحث عن منتج...",
+    add:"أضف للسلة", out:"غير متوفر", noResults:"لا توجد نتائج", empty:"السلة فارغة", total:"المجموع",
+    items:"المنتجات", delivery:"التوصيل", free:"مجاني", checkout:"إتمام الطلب", viewCart:"السلة",
+    confirm:"✅ تأكيد الطلب", name:"الاسم الكامل", phone:"رقم الهاتف", sharePhone:"📲 مشاركة رقمي من تيليغرام",
+    method:"طريقة الاستلام", pickup:"🏪 من المحل", deliver:"🚚 توصيل", address:"العنوان", payment:"الدفع",
+    cash:"نقدا", card:"بطاقة", install:"بالتقسيط", notes:"ملاحظات (اختياري)",
+    repairTitle:"احسب سعر التصليح", brand:"نوع الجهاز", model:"الموديل", modelPh:"مثال: Hot 40 Pro", issue:"المشكلة",
+    estimate:"السعر التقديري", afterDiag:"السعر بعد الفحص", estNote:"الفحص مجاني — السعر النهائي يُحدد بعد فحص الجهاز في المحل.",
+    official:"✅ مركز صيانة معتمد لهذه العلامة", request:"📩 اطلب هذا التصليح", quoteSent:"تم إرسال طلبك ✓ سيرد عليك تقني قريبا",
+    orderDone:"تم استلام طلبك 🎉", orderNo:"رقم الطلب", orderMsg:"سنتصل بك قريبا لتأكيد الطلب.", backShop:"العودة للمتجر",
+    badPhone:"رقم الهاتف غير صحيح", badName:"أدخل اسمك", badAddr:"أدخل العنوان", badModel:"أدخل موديل الجهاز",
+    max:"الكمية المتوفرة محدودة", added:"أضيف للسلة ✓", error:"حدث خطأ، حاول مرة أخرى",
+    hours:"أوقات العمل", call:"📞 اتصل بنا", map:"📍 موقع المحل", channel:"📢 قناتنا على تيليغرام",
+    tagline:"صيانة • قطع غيار • خدمات", other:"لغة" },
+  fr:{ shop:"Boutique", repair:"Réparation", cart:"Panier", contact:"Contact", search:"🔍 Rechercher un produit...",
+    add:"Ajouter", out:"Rupture", noResults:"Aucun résultat", empty:"Votre panier est vide", total:"Total",
+    items:"Articles", delivery:"Livraison", free:"Gratuite", checkout:"Commander", viewCart:"Panier",
+    confirm:"✅ Confirmer la commande", name:"Nom complet", phone:"Téléphone", sharePhone:"📲 Partager mon numéro Telegram",
+    method:"Mode de retrait", pickup:"🏪 En boutique", deliver:"🚚 Livraison", address:"Adresse", payment:"Paiement",
+    cash:"Espèces", card:"Carte", install:"Par tranches", notes:"Remarques (optionnel)",
+    repairTitle:"Estimer une réparation", brand:"Appareil", model:"Modèle", modelPh:"ex : Hot 40 Pro", issue:"Problème",
+    estimate:"Prix estimé", afterDiag:"Prix après diagnostic", estNote:"Diagnostic gratuit — prix final après vérification en boutique.",
+    official:"✅ Centre de service agréé pour cette marque", request:"📩 Demander cette réparation", quoteSent:"Demande envoyée ✓ un technicien vous répondra",
+    orderDone:"Commande reçue 🎉", orderNo:"N° de commande", orderMsg:"Nous vous appellerons pour confirmer.", backShop:"Retour à la boutique",
+    badPhone:"Numéro invalide", badName:"Entrez votre nom", badAddr:"Entrez l'adresse", badModel:"Entrez le modèle",
+    max:"Stock limité", added:"Ajouté ✓", error:"Erreur, réessayez",
+    hours:"Horaires", call:"📞 Appeler", map:"📍 Localisation", channel:"📢 Notre chaîne Telegram",
+    tagline:"Réparation • Pièces • Services", other:"Langue" }
+};
+
+/* =========================================================
+   4) APP
+   ========================================================= */
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
+if (tg) { tg.ready(); tg.expand(); }
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem("mr_"+k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem("mr_"+k, JSON.stringify(v)); } catch(e){} }
+};
+
+let lang = store.get("lang") || ((user && (user.language_code||"").startsWith("fr")) ? "fr" : "ar");
+let tab = "shop", cat = "all", query = "", view = "cart", done = null, busy = false;
+let cart = store.get("cart") || {};
+let form = { name: user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "", phone:"", method:"pickup", address:"", pay:"cash", notes:"" };
+let rep = { brand:"Infinix", model:"", issue:"screen" };
+
+const $ = s => document.querySelector(s);
+const t = k => T[lang][k] || k;
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " DA";
+const esc = s => String(s||"").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const round100 = v => Math.round(v/100)*100;
+const byId = id => PRODUCTS.find(p => p.id === id);
+const cartItems = () => Object.entries(cart).map(([id,n]) => ({ p:byId(id), n })).filter(x => x.p && x.n > 0);
+const count = () => cartItems().reduce((s,x) => s + x.n, 0);
+const subtotal = () => cartItems().reduce((s,x) => s + x.n * x.p.price, 0);
+const fee = () => form.method === "delivery" ? CONFIG.deliveryFee : 0;
+const haptic = (k="light") => { try { tg.HapticFeedback.impactOccurred(k); } catch(e){} };
+const notify = k => { try { tg.HapticFeedback.notificationOccurred(k); } catch(e){} };
+function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2000); }
+function normPhone(p){ let d = String(p||"").replace(/\D/g, ""); if (d.startsWith("213")) d = "0" + d.slice(3); return d; }
+function label(x){ return x[lang] || x.id; }
+
+/* ---------- views ---------- */
+function shopHTML(){
+  const chips = CATS.map(c => `<button class="chip ${c.id===cat?"on":""}" data-cat="${c.id}">${c.icon} ${c[lang]}</button>`).join("");
+  const q = query.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => (cat==="all" || p.cat===cat) && (!q || (p.ar+" "+p.fr).toLowerCase().includes(q)));
+  const cards = list.map(p => {
+    const n = cart[p.id] || 0;
+    const ctl = p.stock <= 0 ? `<button class="btn" disabled>${t("out")}</button>`
+      : n ? `<div class="qty"><button data-dec="${p.id}">−</button><b>${n}</b><button data-inc="${p.id}">+</button></div>`
+      : `<button class="btn" data-inc="${p.id}">${t("add")}</button>`;
+    return `<div class="card"><div class="pic">${p.img ? `<img src="${p.img}" loading="lazy" alt="">` : p.icon}</div>
+      <div class="name">${p[lang]}</div><div class="price">${fmt(p.price)}</div>${ctl}</div>`;
+  }).join("");
+  return `<div class="chips">${chips}</div>` + (list.length ? `<div class="grid">${cards}</div>` : `<div class="empty">🔍<br>${t("noResults")}</div>`);
+}
+
+function cartHTML(){
+  if (done) return `<div class="sec"><div class="box" style="text-align:center"><div style="font-size:48px">🎉</div>
+    <h2>${t("orderDone")}</h2><div class="muted">${t("orderNo")}</div><div class="big">${esc(done)}</div>
+    <p class="muted" style="margin:10px 0 14px">${t("orderMsg")}</p><button class="btn" data-tab="shop">${t("backShop")}</button></div></div>`;
+  const items = cartItems();
+  if (!items.length) return `<div class="empty"><div style="font-size:48px">🛒</div>${t("empty")}<br><br>
+    <button class="btn ghost" data-tab="shop" style="width:auto;padding:10px 22px">${t("shop")}</button></div>`;
+  if (view === "checkout") return checkoutHTML();
+  return `<div class="sec"><h2>🛒 ${t("cart")}</h2>${items.map(({p,n}) => `<div class="row">
+      <div style="flex:1"><div class="name" style="min-height:0">${p.icon} ${p[lang]}</div><div class="muted">${fmt(p.price)}</div></div>
+      <div class="qty" style="width:112px"><button data-dec="${p.id}">−</button><b>${n}</b><button data-inc="${p.id}">+</button></div></div>`).join("")}
+    <div class="row" style="border:none"><b>${t("total")}</b><span class="big">${fmt(subtotal())}</span></div></div>`;
+}
+
+function seg(key, opts){
+  return `<div class="seg">${opts.map(([v,l]) => `<button data-seg="${key}" data-val="${v}" class="${form[key]===v?"on":""}">${l}</button>`).join("")}</div>`;
+}
+
+function checkoutHTML(){
+  const canContact = inTG && typeof tg.requestContact === "function";
+  return `<div class="sec"><h2>📝 ${t("checkout")}</h2>
+    <label>${t("name")}</label><input id="f_name" value="${esc(form.name)}">
+    <label>${t("phone")}</label><input id="f_phone" type="tel" inputmode="tel" placeholder="05XX XX XX XX" value="${esc(form.phone)}">
+    ${canContact ? `<button class="btn ghost" style="margin-top:8px" data-act="contact">${t("sharePhone")}</button>` : ""}
+    <label>${t("method")}</label>${seg("method", [["pickup",t("pickup")],["delivery",t("deliver")]])}
+    ${form.method==="delivery" ? `<label>${t("address")}</label><input id="f_address" value="${esc(form.address)}">` : ""}
+    <label>${t("payment")}</label>${seg("pay", [["cash",t("cash")],["card",t("card")],["installments",t("install")]])}
+    <label>${t("notes")}</label><textarea id="f_notes" rows="2">${esc(form.notes)}</textarea>
+    <div class="box">
+      <div class="row"><span>${t("items")} (${count()})</span><span>${fmt(subtotal())}</span></div>
+      <div class="row"><span>${t("delivery")}</span><span>${fee() ? fmt(fee()) : t("free")}</span></div>
+      <div class="row" style="border:none"><b>${t("total")}</b><span class="big">${fmt(subtotal()+fee())}</span></div>
+    </div></div>`;
+}
+
+function repairHTML(){
+  const b = BRANDS.find(x => x.id === rep.brand), is = ISSUES.find(x => x.id === rep.issue);
+  const est = !is.base ? `<div class="big" style="font-size:18px">${t("afterDiag")}</div>`
+    : `<div class="big">${fmt(round100(is.base*b.f*0.9))} – ${fmt(round100(is.base*b.f*1.15))}</div>`;
+  return `<div class="sec"><h2>🔧 ${t("repairTitle")}</h2>
+    <label>${t("brand")}</label><select id="r_brand">${BRANDS.map(x => `<option value="${x.id}" ${x.id===rep.brand?"selected":""}>${label(x)}</option>`).join("")}</select>
+    <label>${t("model")}</label><input id="r_model" placeholder="${t("modelPh")}" value="${esc(rep.model)}">
+    <label>${t("issue")}</label><select id="r_issue">${ISSUES.map(x => `<option value="${x.id}" ${x.id===rep.issue?"selected":""}>${x[lang]}</option>`).join("")}</select>
+    <div class="box"><div class="muted">${t("estimate")}</div>${est}
+      <div class="muted" style="margin-top:6px">${t("estNote")}</div>
+      ${b.official ? `<div style="margin-top:8px;font-size:13px">${t("official")}</div>` : ""}</div></div>`;
+}
+
+function contactHTML(){
+  return `<div class="sec">
+    <div class="box" style="text-align:center"><div style="font-size:44px">🔧</div><h2 style="margin:6px 0">${CONFIG.shopName}</h2><div class="muted">${t("tagline")}</div></div>
+    <div class="box">
+      <div class="row"><span>🕘 ${t("hours")}</span><b>${CONFIG.hours}</b></div>
+      <div class="row"><span>📍 ${t("address")}</span><b>${CONFIG.city[lang]}</b></div>
+      <div class="row" style="border:none"><span>💳 ${t("payment")}</span><b style="font-size:13px">${t("cash")} · ${t("card")} · ${t("install")}</b></div>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button class="btn" data-act="call">${t("call")} ${CONFIG.phone}</button>
+      <button class="btn ghost" data-act="map">${t("map")}</button>
+      <button class="btn ghost" data-act="channel">${t("channel")}</button>
+    </div></div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("#shopName").textContent = CONFIG.shopName;
+  $("#tagline").textContent = t("tagline");
+  $("#logo").innerHTML = CONFIG.logoUrl ? `<img src="${CONFIG.logoUrl}" alt="">` : "M";
+  $("#langBtn").textContent = lang === "ar" ? "FR" : "عربي";
+  $("#search").placeholder = t("search");
+  renderMain();
+}
+function renderMain(){
+  $("#search").classList.toggle("hidden", tab !== "shop");
+  $("#main").innerHTML = tab==="shop" ? shopHTML() : tab==="repair" ? repairHTML() : tab==="cart" ? cartHTML() : contactHTML();
+  const tabs = [["shop","🛍️"],["repair","🔧"],["cart","🛒"],["contact","☎️"]];
+  const n = count();
+  $("#nav").innerHTML = tabs.map(([id,ic]) => `<button data-tab="${id}" class="${tab===id?"on":""}"><span>${ic}</span>${t(id)}${id==="cart"&&n ? `<i class="badge">${n}</i>` : ""}</button>`).join("");
+  updateMain();
+}
+function go(next){ tab = next; view = "cart"; done = null; haptic(); window.scrollTo(0,0); renderMain(); }
+
+/* ---------- Telegram main button ---------- */
+function updateMain(){
+  let text = null;
+  if (tab==="shop" && count()) text = `${t("viewCart")} (${count()}) · ${fmt(subtotal())}`;
+  else if (tab==="cart" && !done && view==="cart" && count()) text = `${t("checkout")} · ${fmt(subtotal())}`;
+  else if (tab==="cart" && !done && view==="checkout") text = `${t("confirm")} · ${fmt(subtotal()+fee())}`;
+  else if (tab==="repair") text = t("request");
+  if (inTG) {
+    if (text) tg.MainButton.setParams({ text, is_visible:true, is_active:true }); else tg.MainButton.hide();
+    (tab==="cart" && view==="checkout" && !done) ? tg.BackButton.show() : tg.BackButton.hide();
+  } else {
+    $("#fallback").classList.toggle("hidden", !text);
+    if (text) $("#fbBtn").textContent = text;
+    document.body.style.paddingBottom = text ? "132px" : "84px";
+  }
+}
+function progress(on){ if (!inTG) return; on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); }
+function mainAction(){
+  if (busy) return;
+  haptic("medium");
+  if (tab==="shop") go("cart");
+  else if (tab==="cart" && view==="cart") { view = "checkout"; window.scrollTo(0,0); renderMain(); }
+  else if (tab==="cart" && view==="checkout") placeOrder();
+  else if (tab==="repair") requestRepair();
+}
+
+/* ---------- sending ---------- */
+async function send(payload){
+  busy = true; progress(true);
+  payload.lang = lang;
+  payload.tgUser = user ? { id:user.id, username:user.username||"", name:[user.first_name,user.last_name].filter(Boolean).join(" ") } : null;
+  try {
+    if (CONFIG.apiUrl) {                                   // real backend (validates initData)
+      const r = await fetch(CONFIG.apiUrl + "/" + payload.type, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "X-Telegram-Init-Data": (tg && tg.initData) || "" },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(); notify("success"); return j.number || "—";
+    }
+    if (inTG && !(tg.initDataUnsafe && tg.initDataUnsafe.query_id)) {   // opened from a keyboard button
+      tg.sendData(JSON.stringify(payload));                // bot receives message.web_app_data (max 4096 bytes)
+      return "…";
+    }
+    await new Promise(r => setTimeout(r, 600));            // demo mode
+    notify("success");
+    return "MR-" + String(Date.now()).slice(-6);
+  } catch(e) { notify("error"); toast(t("error")); return null; }
+  finally { busy = false; progress(false); }
+}
+
+async function placeOrder(){
+  const phone = normPhone(form.phone);
+  if (form.name.trim().length < 2) return toast(t("badName"));
+  if (!/^0[5-7]\d{8}$/.test(phone)) return toast(t("badPhone"));
+  if (form.method==="delivery" && form.address.trim().length < 4) return toast(t("badAddr"));
+  const number = await send({
+    type:"order",
+    customer:{ name:form.name.trim(), phone },
+    method:form.method, address: form.method==="delivery" ? form.address.trim() : "",
+    payment:form.pay, notes:form.notes.trim(),
+    items: cartItems().map(({p,n}) => ({ id:p.id, name:p.fr, qty:n, price:p.price })),
+    subtotal: subtotal(), deliveryFee: fee(), total: subtotal() + fee()
+  });
+  if (!number) return;
+  cart = {}; store.set("cart", cart); done = number; window.scrollTo(0,0); renderMain();
+}
+
+async function requestRepair(){
+  if (rep.model.trim().length < 2) return toast(t("badModel"));
+  const is = ISSUES.find(x => x.id === rep.issue);
+  const ok = await send({ type:"quote", brand:rep.brand, model:rep.model.trim(), issue:rep.issue, issueName:is.fr });
+  if (ok) { toast(t("quoteSent")); rep.model = ""; renderMain(); }
+}
+
+/* ---------- events ---------- */
+function changeQty(id, d){
+  const p = byId(id), n = (cart[id] || 0) + d;
+  if (d > 0 && n > p.stock) return toast(t("max"));
+  if (n <= 0) delete cart[id]; else cart[id] = n;
+  if (d > 0 && n === 1) toast(t("added"));
+  haptic(); store.set("cart", cart); renderMain();
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("button"); if (!el) return;
+  const d = el.dataset;
+  if (d.tab) go(d.tab);
+  else if (d.cat) { cat = d.cat; haptic(); renderMain(); }
+  else if (d.inc) changeQty(d.inc, 1);
+  else if (d.dec) changeQty(d.dec, -1);
+  else if (d.seg) { form[d.seg] = d.val; haptic(); renderMain(); }
+  else if (d.act === "contact") tg.requestContact((shared, res) => {
+    const ph = res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+    if (shared && ph) { form.phone = normPhone(ph); renderMain(); }
+  });
+  else if (d.act === "call") window.location.href = "tel:" + CONFIG.phone;
+  else if (d.act === "map") inTG ? tg.openLink(CONFIG.mapsUrl) : window.open(CONFIG.mapsUrl);
+  else if (d.act === "channel") inTG ? tg.openTelegramLink("https://t.me/" + CONFIG.channel) : window.open("https://t.me/" + CONFIG.channel);
+});
+document.addEventListener("input", e => {
+  const id = e.target.id || "";
+  if (id.startsWith("f_")) form[id.slice(2)] = e.target.value;
+  if (id === "r_model") rep.model = e.target.value;
+  if (id === "search") { query = e.target.value; $("#main").innerHTML = shopHTML(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "r_brand") { rep.brand = e.target.value; renderMain(); }
+  if (e.target.id === "r_issue") { rep.issue = e.target.value; renderMain(); }
+});
+$("#langBtn").onclick = () => { lang = lang === "ar" ? "fr" : "ar"; store.set("lang", lang); haptic(); render(); };
+$("#fbBtn").onclick = mainAction;
+if (inTG) {
+  tg.MainButton.onClick(mainAction);
+  tg.BackButton.onClick(() => { view = "cart"; haptic(); renderMain(); });
+}
+
+/* Deep link: t.me/YourBot/app?startapp=repair  or  ?startapp=p4 */
+const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("startapp");
+if (sp === "repair" || sp === "cart" || sp === "contact") tab = sp;
+else if (sp && byId(sp)) { cat = byId(sp).cat; }
+
+render();
+</script>
+</body>
+</html>
